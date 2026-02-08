@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+/**
+ * @title TheFirstRough
+ * @dev A protocol for on-chain creative drafts and evolving art on Base.
+ */
+contract BaseRough is ERC721URIStorage, Ownable {
+    uint256 private _nextTokenId;
+
+    event RoughDraftMinted(address indexed artist, uint256 tokenId, string initialUri);
+    event RoughDraftRefined(uint256 indexed tokenId, string newUri);
+
+    constructor() ERC721("Base Rough", "ROUGH") Ownable(msg.sender) {}
+
+    /**
+     * @notice Mint a new 'Rough' draft.
+     */
+    function mintRough(address to, string memory uri) external {
+        uint256 tokenId = _nextTokenId++;
+        _safeMint(to, tokenId);
+        _setTokenURI(tokenId, uri);
+
+        emit RoughDraftMinted(to, tokenId, uri);
+    }
+
+    /**
+     * @notice Refine the rough draft by updating its metadata (e.g., to a final version).
+     * @dev Only the current owner of the NFT can refine it.
+     */
+    function refineRough(uint256 tokenId, string memory newUri) external {
+        require(ownerOf(tokenId) == msg.sender, "Only the owner can refine this rough");
+        _setTokenURI(tokenId, newUri);
+
+        emit RoughDraftRefined(tokenId, newUri);
+    }
+}
